@@ -1,0 +1,20 @@
+# HCET — Hierarchical Conversational Emotion Tracker config
+# Eqs. 19–21 in paper
+
+# Intra-turn: BiGRU (Eq. 19–20)
+bigru_input_dim:  512     # matches CMGAF shared_dim output
+bigru_hidden:     256
+bigru_layers:     2
+bigru_dropout:    0.1
+bigru_bidirectional: true
+
+# Inter-turn: Speaker-aware Transformer (Eq. 21)
+transformer_input_dim:  512   # = 2 * bigru_hidden (bidirectional concat)
+transformer_heads:      8
+transformer_layers:     2
+transformer_ff_dim:     1024
+transformer_dropout:    0.1
+max_speakers:           10    # max speaker identities per conversation
+max_turns:              200   # max utterances per conversation
+positional_encoding:    sinusoidal
+speaker_emb_dim:        512

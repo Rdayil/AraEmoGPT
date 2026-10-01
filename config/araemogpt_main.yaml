@@ -1,0 +1,52 @@
+# AraEmoGPT — Main Model Configuration
+# Matches Table V (Implementation and Training Configuration)
+
+model:
+  acoustic_encoder: WavLM-Large          # microsoft/wavlm-large
+  textual_encoder:  AraBERT-v2           # aubmindlab/bert-large-arabertv02
+  llm_backbone:     AceGPT-7B            # FreedomIntelligence/AceGPT-7B
+  shared_dim:       512                  # d in paper (Eq. 12–13)
+  num_heads:        8                    # cross-attention heads in CMGAF
+
+lora:
+  rank:             16                   # r — Table V, matches peak WA (Section VI)
+  alpha:            32                   # alpha
+  dropout:          0.05
+  target_modules:   [q_proj, v_proj]
+
+cmgaf:
+  shared_dim:       512
+  num_heads:        8
+  dropout:          0.1
+
+hcet:
+  bigru_hidden:     256                  # BiGRU hidden size (intra-turn)
+  bigru_layers:     2
+  transformer_heads:  8                  # inter-turn speaker-aware transformer
+  transformer_layers: 2
+  transformer_ff:   1024
+  dropout:          0.1
+
+raci:
+  top_p:            50                   # Stage 1 ANN candidate count
+  top_r:            5                    # Stage 2 reranker output — peak WA
+  dialect_bonus:    0.15                 # beta in Eq. 26
+  similarity_threshold: 0.92            # cosine dedup threshold (KB construction)
+
+training:
+  optimizer:        AdamW
+  beta1:            0.9
+  beta2:            0.999
+  weight_decay:     0.01
+  learning_rate:    2.0e-5
+  lr_schedule:      cosine
+  warmup_steps:     500
+  batch_size:       16
+  epochs:           30
+  seed:             42
+
+loss:
+  lambda1:          0.3                  # cross-modal alignment loss weight
+  lambda2:          0.2                  # retrieval relevance loss weight
+  lambda3:          0.01                 # L2 regularization weight
+  temperature:      0.07                 # tau in Eq. 8 (contrastive)

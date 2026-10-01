@@ -1,0 +1,16 @@
+# CMGAF — Cross-Modal Gated Attention Fusion config
+# Eqs. 12–18 in paper
+
+acoustic_dim:   1024    # da — WavLM-Large hidden size
+textual_dim:    768     # dt — AraBERT v2 hidden size
+shared_dim:     512     # d — projected shared space (Eq. 12–13)
+num_heads:      8
+dropout:        0.1
+
+# Gating (Eq. 16–18)
+gating_activation: sigmoid
+residual_weight: 1.0    # weight on (1-ga)(1-gt) fallback term in Eq. 18
+
+# Cross-attention (Eq. 14–15)
+key_dim:        64      # dk per head
+mean_pool_output: true  # utterance-level pooling after cross-attention

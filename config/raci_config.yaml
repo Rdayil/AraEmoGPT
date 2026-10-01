@@ -1,0 +1,32 @@
+# RACI — Retrieval-Augmented Context Injection config
+# Eqs. 24–28 in paper
+
+# Knowledge base
+kb_exemplars_file:  knowledge_base/kb_exemplars.jsonl
+faiss_index_dir:    knowledge_base/faiss_index
+kb_embedding_dim:   768           # AraBERT sentence encoder output dim
+kb_size:            12847         # post-dedup entries (paper Section V)
+
+# Deduplication thresholds (KB construction only)
+cosine_dedup_threshold: 0.92      # semantic dedup (AraBERT embedding space)
+sha256_dedup: true                # exact dedup applied first
+
+# Retrieval (Eqs. 24–26)
+top_p:              50            # Stage 1 ANN candidates
+top_r:              5             # Stage 2 reranker — optimal per Fig. 7
+dialect_bonus:      0.15          # beta (binary dialect-match indicator)
+similarity_metric:  cosine
+
+# FAISS index type
+faiss_index_type:   IVF-PQ
+faiss_nlist:        256
+faiss_m:            32            # PQ subquantizers
+
+# Context injection (Eqs. 27–28)
+injection_scale_init: 1.0         # gamma (learnable, initialized to 1.0)
+injection_mlp_layers: 2
+injection_mlp_hidden: 512
+
+# Validation
+held_out_val_size:    500         # ArPanEmo validation utterances for KB eval
+expected_top5_precision: 84.2    # % — reproduced by validate_retrieval.py

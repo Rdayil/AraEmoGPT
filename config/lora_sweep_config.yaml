@@ -1,0 +1,20 @@
+# LoRA rank sensitivity sweep config
+# Reproduces Section VI LoRA rank analysis:
+#   r=8  → WA=71.24%, F1=70.83%  (underfits)
+#   r=16 → WA=72.83%, F1=71.96%  (optimal — used in all main experiments)
+#   r=32 → WA=72.91%, F1=72.04%  (+0.08% WA, 2x params = 1788.4M)
+#   r=64 → WA=72.92%, F1=72.05%  (no further improvement)
+
+base_config:  config/araemogpt_main.yaml
+dataset:      iemocap
+eval_metric:  WA
+
+sweep:
+  parameter: lora.rank
+  values: [8, 16, 32, 64]
+
+# Expected trainable parameters per rank (LoRA on q_proj + v_proj, AceGPT-7B):
+#   r=8  →  447.1M
+#   r=16 →  894.2M   ← chosen
+#   r=32 → 1788.4M
+#   r=64 → 3576.8M
